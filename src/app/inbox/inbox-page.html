@@ -1,0 +1,84 @@
+<div class="page">
+  <div class="crumb"><a routerLink="/">Home</a> / {{ inbox()?.label }}</div>
+  <h1>{{ inbox()?.label }}</h1>
+
+  <div class="toolbar card">
+    <div class="search">
+      <mat-icon>search</mat-icon>
+      <input placeholder="Fall-ID, Mitglied, Abrechnungs-Nr. …" [ngModel]="q()" (ngModelChange)="q.set($event)" />
+    </div>
+    <span class="spacer"></span>
+    <button mat-icon-button matTooltip="Nächsten Fall holen" (click)="next()"><mat-icon>directions_run</mat-icon></button>
+    <span class="sep"></span>
+    <button mat-icon-button matTooltip="Aktualisieren" (click)="q.set(q())"><mat-icon>refresh</mat-icon></button>
+    <span class="sep"></span>
+    <button mat-icon-button [matTooltip]="compact() ? 'Ausführliche Ansicht' : 'Kompakte Ansicht'" (click)="compact.set(!compact())">
+      <mat-icon>{{ compact() ? 'unfold_more' : 'unfold_less' }}</mat-icon>
+    </button>
+    <button mat-icon-button matTooltip="Neuen Fall erstellen" (click)="newCase()"><mat-icon>edit_square</mat-icon></button>
+    <span class="sep"></span>
+    <button mat-icon-button matTooltip="Weiterleiten" [disabled]="!selectedIds().length" (click)="forward()"><mat-icon>forward_to_inbox</mat-icon></button>
+    <button mat-icon-button matTooltip="Zusammenführen (min. 2 Fälle)" [disabled]="selectedIds().length < 2" (click)="merge()"><mat-icon>merge</mat-icon></button>
+    <button mat-icon-button matTooltip="Liste exportieren (CSV)" (click)="exportCsv()"><mat-icon>download</mat-icon></button>
+    <span class="sep"></span>
+    <mat-checkbox matTooltip="Alle auswählen" [checked]="allSelected()" [indeterminate]="selectedIds().length > 0 && !allSelected()" (change)="toggleAll($event.checked)" />
+  </div>
+
+  <div class="filters card">
+    <button mat-button [matMenuTriggerFor]="fm">Filter <mat-icon iconPositionEnd>filter_alt</mat-icon></button>
+    <mat-menu #fm>
+      <button mat-menu-item [matMenuTriggerFor]="sm">Status</button>
+      <button mat-menu-item [matMenuTriggerFor]="pm">Prozess</button>
+      <button mat-menu-item (click)="statusFilter.set(null); processFilter.set(null)">Filter zurücksetzen</button>
+    </mat-menu>
+    <mat-menu #sm>
+      @for (s of statuses; track s) { <button mat-menu-item (click)="statusFilter.set(s)">{{ s }}</button> }
+    </mat-menu>
+    <mat-menu #pm>
+      @for (p of api.processes(); track p.id) { <button mat-menu-item (click)="processFilter.set(p.id)">{{ p.name }}</button> }
+    </mat-menu>
+    <button mat-button [matMenuTriggerFor]="so">Sort <mat-icon iconPositionEnd>swap_vert</mat-icon></button>
+    <mat-menu #so>
+      <button mat-menu-item (click)="sort.set('opened')">Neueste zuerst</button>
+      <button mat-menu-item (click)="sort.set('priority')">Priorität</button>
+      <button mat-menu-item (click)="sort.set('member')">Mitglied A–Z</button>
+    </mat-menu>
+    @if (statusFilter(); as s) { <span class="chip">{{ s }} <mat-icon (click)="statusFilter.set(null)">close</mat-icon></span> }
+    @if (processFilter(); as p) { <span class="chip">{{ p }} <mat-icon (click)="processFilter.set(null)">close</mat-icon></span> }
+    <span class="spacer"></span>
+    <span class="muted">{{ rows().length }} Fälle @if (selectedIds().length) { · {{ selectedIds().length }} ausgewählt }</span>
+  </div>
+
+  <div class="split">
+    <div class="list">
+      @for (c of rows(); track c.id) {
+        <div class="row card" [class.focus]="focus()?.id === c.id" [class.compact]="compact()"
+             (click)="focusId.set(c.id)" (dblclick)="open(c)" (keydown.enter)="open(c)" tabindex="0">
+          <mat-checkbox [checked]="selected().has(c.id)" (click)="$event.stopPropagation()" (change)="toggle(c.id, $event.checked)" />
+          <div class="main">
+            <div class="title">{{ processName(c) }} [{{ c.processId }}]</div>
+            @if (!compact()) {
+              <div class="muted">{{ c.id }} · {{ c.step }}</div>
+              <div class="muted">{{ c.opened | date: 'dd.MM.yyyy' }}</div>
+            }
+          </div>
+          <div class="who">
+            <div>{{ c.member }}</div>
+            @if (!compact()) { <div class="muted">{{ c.person || '–' }}</div><div class="muted">{{ c.accountNo }}</div> }
+          </div>
+          <div class="meta">
+            <span class="status" [attr.data-s]="c.status">{{ c.status }}</span>
+            @if (c.priority === 1) { <mat-icon class="prio" matTooltip="Priorität hoch">priority_high</mat-icon> }
+            <mat-icon class="muted" [matTooltip]="c.assignee ? 'Zugewiesen an ' + c.assignee : 'Nicht zugewiesen'">{{ c.assignee ? 'lock' : 'lock_open' }}</mat-icon>
+            <button mat-icon-button matTooltip="Öffnen" (click)="open(c); $event.stopPropagation()"><mat-icon>arrow_forward</mat-icon></button>
+          </div>
+        </div>
+      } @empty {
+        <div class="empty card"><mat-icon>inbox</mat-icon> Keine Fälle in dieser Ansicht.</div>
+      }
+    </div>
+    @if (focus(); as f) {
+      <elec-case-panel class="panel card" [case]="f" />
+    }
+  </div>
+</div>

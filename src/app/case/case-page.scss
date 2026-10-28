@@ -1,0 +1,31 @@
+.layout { display: flex; height: 100%; }
+.page { flex: 1; overflow: auto; padding: 16px 28px 32px 56px; }
+.crumb { color: var(--elec-muted); font-size: 14px; margin-bottom: 12px; a { color: inherit; text-decoration: none; } }
+.card { background: #fff; }
+.head { display: flex; align-items: flex-start; gap: 4px; padding: 20px 20px 16px 28px; }
+.head-main { flex: 1; }
+.title { font-weight: 500; font-size: 16px; }
+.ids { display: flex; align-items: center; gap: 24px; margin-top: 8px; color: #333;
+  span { display: inline-flex; align-items: center; gap: 4px; }
+  mat-icon { font-size: 18px; width: 18px; height: 18px; color: #999; } }
+.status { font-size: 12px; padding: 2px 10px; border-radius: 10px; background: #eceff1;
+  &[data-s='Neu'] { background: #e3f2fd; color: #0d47a1; }
+  &[data-s='In Bearbeitung'] { background: #e7f4f5; color: #0e6670; }
+  &[data-s='Pendent'] { background: #fff3e0; color: #8a4b00; } }
+.banner { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 10px 16px; background: #eef5f6; font-size: 14px;
+  mat-icon { color: var(--elec-accent); } }
+.group { position: relative; margin-top: 10px; padding: 24px 20px 12px 28px; }
+.corner { position: absolute; top: 0; left: 0; border-style: solid; border-width: 18px 18px 0 0; border-color: var(--elec-accent) transparent transparent transparent; }
+.group-head { display: flex; align-items: center; cursor: pointer; user-select: none;
+  h2 { flex: 1; margin: 0 0 6px; font-size: 19px; font-weight: 500; } }
+.action { display: grid; grid-template-columns: 1fr 260px 48px; align-items: center; min-height: 44px; }
+.label { font-size: 18px; color: #6a6f75; font-weight: 300; }
+.state { display: inline-flex; align-items: center; gap: 6px; color: #555;
+  mat-icon { font-size: 20px; width: 20px; height: 20px; }
+  &[data-s='done'] mat-icon { color: var(--elec-ok); }
+  &[data-s='failed'] mat-icon { color: var(--elec-danger); } }
+.action.disabled .label { color: #a5aaaf; }
+.panel { position: relative; width: 410px; flex: 0 0 410px; border-left: 1px solid var(--elec-line); background: #fff; overflow: auto; }
+.collapse { position: absolute; right: 4px; top: 4px; z-index: 2; }
+.rail { width: 52px; background: #fff; border-left: 1px solid var(--elec-line); padding-top: 4px; }
+.panel ::ng-deep .mat-mdc-tab-header { margin-right: 44px; }

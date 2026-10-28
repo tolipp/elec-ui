@@ -1,59 +1,50 @@
-# ElecUi
+# ELEC Next – UI-Prototyp
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.4.
+Clickable frontend prototype for the ELEC replacement (Term Paper, Enterprise IT Architectures, UZH HS2026).
+Modelled on the current masks (Archive.zip: Generic-Entry, Mask 1–4, Example-WP).
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run
 
 ```bash
-ng generate component component-name
+npm install
+npm start          # http://localhost:4200
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Angular 22 needs Node ≥ 22. `node@24` is a dev dependency, so `npm start` / `npm run build` use it even if the system Node is older.
 
-```bash
-ng generate --help
+## What it shows
+
+| Core function (case) | Where |
+|---|---|
+| Display cases per inbox, search, filter, sort | Inbox page, sidebar (Meine Inbox, Warteliste, team inboxes, Gesamtliste) |
+| Process case | Case page: action groups from the process definition, actions call target systems (IDC, LZ PV, BZ BW) via WorkPerformer (simulated, incl. failure + retry) |
+| Forward case | Inbox toolbar (multi-select) or case menu `⋮` |
+| Merge case | Inbox toolbar (≥ 2 selected) or case menu (same Abrechnungs-Nr.) |
+| Create new case | Inbox toolbar ✎, or "ZAS-Auszug beauftragen" as sub-case |
+| Set case pending / resume | Action "Fall pendent setzen" or case menu; pending cases go to Warteliste |
+| Documents and attributes | Right panel: Dokumente (viewer), Partnerdaten, Informationen zum Fall, Notizen, Fall-Historie |
+| Next case ("Nächsten Fall holen") | 🏃 icon: claims the highest-priority unassigned case |
+
+Only the assignee can execute actions ("Fall übernehmen"); pending, archived and merged cases are read-only.
+
+## Architecture ideas it demonstrates
+
+- **Parameterised UI.** [`public/config/processes.json`](public/config/processes.json) defines each process: steps, action groups, actions (kind, target system) and context fields. The case page has no process-specific code; adding one of the ~180 processes is config only.
+- **API-first.** [`CaseApi`](src/app/core/case-api.service.ts) is an in-memory mock; each method is commented with the REST endpoint it stands for. In the real system it is replaced by a client generated from the OpenAPI contract of the Java EE backend.
+- **One component library.** Angular Material with one theme ([`styles.scss`](src/styles.scss)), shared panel and dialogs in [`shared/`](src/app/shared).
+- **SSO, tenant, environment.** Header shows tenant (SVA Zürich first), environment badge (DEV/TEST/PROD) and SSO user. Login itself is not implemented.
+
+## Structure
+
+```
+src/app/
+  core/      model.ts, case-api.service.ts (mock API), mock-data.ts (fictitious data)
+  inbox/     inbox list with toolbar, filter, sort, preview panel
+  case/      case processing page (action groups)
+  shared/    case-panel (right panel), dialogs (forward, pending, merge, new case, document)
+public/config/processes.json   process definitions
 ```
 
-## Building
+## Not in scope
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+No backend, no persistence (reload resets data), no real SSO, DMS or WorkPerformer calls. All data is invented.

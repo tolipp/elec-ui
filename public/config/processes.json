@@ -1,0 +1,112 @@
+[
+  {
+    "id": "ik1060001",
+    "name": "IK Auftrag IK buchen aus LD",
+    "fields": [
+      { "key": "LeadingKpvPartID", "label": "LeadingKpvPartID", "group": "Basisdaten" },
+      { "key": "KpvPartIDvP", "label": "KpvPartID vP", "group": "Versicherte Person" },
+      { "key": "FachrollenVP", "label": "Fachrollen vP", "group": "Versicherte Person" },
+      { "key": "HinweiseVP", "label": "Hinweise vP", "group": "Versicherte Person" },
+      { "key": "KpMgartIDMg", "label": "KpMgartID Mg", "group": "Mitglied" },
+      { "key": "UnternehmensIDMg", "label": "Unternehmens-ID Mg", "group": "Mitglied" },
+      { "key": "FachrollenMg", "label": "Fachrollen Mg", "group": "Mitglied" },
+      { "key": "HinweiseMg", "label": "Hinweise Mg", "group": "Mitglied" }
+    ],
+    "steps": {
+      "Weitere Abklärungen prüfen": [
+        {
+          "title": "Korrespondenz verfassen",
+          "actions": [
+            { "id": "doc", "label": "Dokument erstellen", "kind": "external", "target": "IDC" },
+            { "id": "pending", "label": "Fall pendent setzen", "kind": "dialog", "fn": "pending" }
+          ]
+        },
+        {
+          "title": "Massenbuchen",
+          "actions": [{ "id": "mass", "label": "Buchungen vornehmen", "kind": "step", "fn": "complete" }]
+        },
+        {
+          "title": "Mitglied mutieren",
+          "actions": [
+            { "id": "mut", "label": "Mutation Mitglied durch BW beauftragen", "kind": "dialog", "fn": "forward" }
+          ]
+        },
+        {
+          "title": "Prozess beenden",
+          "actions": [{ "id": "archive", "label": "Fall ablegen", "kind": "step", "fn": "archive" }]
+        }
+      ]
+    }
+  },
+  {
+    "id": "ik1020001",
+    "name": "IK Auftrag IK-Buchung",
+    "fields": [
+      { "key": "Leistungsart", "label": "Leistungsart", "group": "Basisdaten" },
+      { "key": "Kasse", "label": "Kasse", "group": "Basisdaten" },
+      { "key": "Buchungsjahr", "label": "Buchungsjahr", "group": "Buchung" },
+      { "key": "Betrag", "label": "Betrag CHF", "group": "Buchung" }
+    ],
+    "steps": {
+      "Zuständigkeit prüfen": [
+        {
+          "title": "Korrespondenz verfassen",
+          "actions": [
+            { "id": "doc", "label": "Dokument erstellen", "kind": "external", "target": "IDC" },
+            { "id": "pending", "label": "Fall pendent setzen", "kind": "dialog", "fn": "pending" }
+          ]
+        },
+        {
+          "title": "Fall bearbeiten",
+          "actions": [
+            { "id": "single", "label": "Einzelbuchung vornehmen", "kind": "step", "fn": "complete" },
+            { "id": "member", "label": "Mitglied bestimmen", "kind": "external", "target": "LZ PV" },
+            { "id": "lljp", "label": "Lohnliste buchen juristische Person", "kind": "external", "target": "BZ BW" },
+            { "id": "llnp", "label": "Lohnliste buchen natürliche Person", "kind": "external", "target": "BZ BW" },
+            { "id": "fakt", "label": "Fakturierung beauftragen", "kind": "dialog", "fn": "forward" }
+          ]
+        },
+        {
+          "title": "ZAS-Auszug bestellen",
+          "actions": [{ "id": "zas", "label": "ZAS-Auszug beauftragen", "kind": "subcase" }]
+        },
+        {
+          "title": "Prozess beenden",
+          "actions": [{ "id": "archive", "label": "Fall ablegen", "kind": "step", "fn": "archive" }]
+        }
+      ]
+    }
+  },
+  {
+    "id": "lo2010001",
+    "name": "Lohndeklaration prüfen",
+    "fields": [
+      { "key": "Deklarationsjahr", "label": "Deklarationsjahr", "group": "Basisdaten" },
+      { "key": "Lohnsumme", "label": "Lohnsumme CHF", "group": "Deklaration" },
+      { "key": "AnzahlPersonen", "label": "Anzahl Personen", "group": "Deklaration" },
+      { "key": "Kanal", "label": "Eingangskanal", "group": "Basisdaten" }
+    ],
+    "steps": {
+      "Plausibilisierung": [
+        {
+          "title": "Deklaration prüfen",
+          "actions": [
+            { "id": "check", "label": "Deklaration in BZ BW prüfen", "kind": "external", "target": "BZ BW" },
+            { "id": "ok", "label": "Deklaration freigeben", "kind": "step", "fn": "complete" }
+          ]
+        },
+        {
+          "title": "Rückfrage",
+          "actions": [
+            { "id": "doc", "label": "Rückfrage an Mitglied", "kind": "external", "target": "IDC" },
+            { "id": "pending", "label": "Fall pendent setzen", "kind": "dialog", "fn": "pending" }
+          ]
+        },
+        {
+          "title": "Prozess beenden",
+          "actions": [{ "id": "archive", "label": "Fall ablegen", "kind": "step", "fn": "archive" }]
+        }
+      ]
+    }
+  }
+]

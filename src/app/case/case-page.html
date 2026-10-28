@@ -1,0 +1,82 @@
+@if (c(); as c) {
+  <div class="layout">
+    <div class="page">
+      <div class="crumb"><a routerLink="/">Home</a> / <a [routerLink]="['/inbox', c.inbox]">{{ inboxLabel() }}</a> / {{ c.id }}</div>
+
+      <div class="head card">
+        <div class="head-main">
+          <div class="title">{{ process()?.name }} [{{ c.processId }}]</div>
+          <div class="title">{{ c.step }}</div>
+          <div class="ids">
+            <span><mat-icon>home</mat-icon>{{ c.member }}</span>
+            <span>{{ c.accountNo }}</span>
+            @if (c.person) { <span><mat-icon>person</mat-icon>{{ c.person }}</span> }
+            <span class="status" [attr.data-s]="c.status">{{ c.status }}</span>
+          </div>
+        </div>
+        @if (!c.assignee || c.assignee !== api.user) {
+          <button mat-stroked-button (click)="claim()" [disabled]="closed()"><mat-icon>arrow_outward</mat-icon> Fall übernehmen</button>
+        }
+        <button mat-icon-button [matMenuTriggerFor]="more" matTooltip="Weitere Funktionen"><mat-icon>more_vert</mat-icon></button>
+        <mat-menu #more>
+          <button mat-menu-item (click)="forward()" [disabled]="closed()"><mat-icon>forward_to_inbox</mat-icon>Weiterleiten</button>
+          <button mat-menu-item (click)="merge()" [disabled]="closed()"><mat-icon>merge</mat-icon>Zusammenführen</button>
+          @if (c.status === 'Pendent') {
+            <button mat-menu-item (click)="resume()"><mat-icon>play_arrow</mat-icon>Pendenz aufheben</button>
+          } @else {
+            <button mat-menu-item (click)="pending()" [disabled]="closed()"><mat-icon>schedule</mat-icon>Pendent setzen</button>
+          }
+        </mat-menu>
+        <button mat-icon-button matTooltip="Schliessen" (click)="close()"><mat-icon>close</mat-icon></button>
+      </div>
+
+      @if (!editable() && !closed()) {
+        <div class="banner">
+          <mat-icon>info</mat-icon>
+          @if (c.status === 'Pendent') { Fall ist pendent bis {{ c.pendingUntil?.split('-')?.reverse()?.join('.') }}. Pendenz aufheben, um weiterzuarbeiten. }
+          @else { Fall ist {{ c.assignee ? 'zugewiesen an ' + c.assignee : 'nicht zugewiesen' }}. Übernehmen, um Aktionen auszuführen. }
+        </div>
+      }
+      @if (closed()) { <div class="banner"><mat-icon>inventory_2</mat-icon> Fall ist {{ c.status.toLowerCase() }} (nur lesend).</div> }
+
+      @for (g of groups(); track g.title) {
+        <section class="group card">
+          <div class="corner"></div>
+          <div class="group-head" (click)="toggleGroup(g.title)">
+            <h2>{{ g.title }}</h2>
+            <mat-icon>{{ collapsed().has(g.title) ? 'expand_more' : 'expand_less' }}</mat-icon>
+          </div>
+          @if (!collapsed().has(g.title)) {
+            @for (a of g.actions; track a.id) {
+              <div class="action" [class.disabled]="!editable()">
+                <span class="label">{{ a.label }}</span>
+                <span class="state" [attr.data-s]="c.actionStatus[a.id] ?? 'open'">
+                  @if (running() === a.id) { <mat-spinner diameter="18" /> }
+                  @else if (a.kind !== 'subcase') { <mat-icon>{{ statusIcon(a) }}</mat-icon> }
+                  <span>{{ a.target }}</span>
+                </span>
+                <button mat-icon-button [disabled]="!editable() || running() !== null" (click)="run(a)"
+                        [matTooltip]="a.kind === 'external' ? 'In ' + a.target + ' öffnen (WorkPerformer)' : a.label">
+                  <mat-icon>{{ kindIcon[a.kind] }}</mat-icon>
+                </button>
+              </div>
+            }
+          }
+        </section>
+      }
+    </div>
+
+    @if (panelOpen()) {
+      <aside class="panel">
+        <button mat-icon-button class="collapse" matTooltip="Panel schliessen" (click)="panelOpen.set(false)"><mat-icon>keyboard_double_arrow_right</mat-icon></button>
+        <elec-case-panel [case]="c" [startTab]="0" />
+      </aside>
+    } @else {
+      <aside class="rail">
+        <button mat-icon-button matTooltip="Panel öffnen" (click)="panelOpen.set(true)"><mat-icon>keyboard_double_arrow_left</mat-icon></button>
+      </aside>
+    }
+  </div>
+} @else {
+  <div class="page"><p>Fall {{ caseId() }} nicht gefunden. <a routerLink="/">Zur Inbox</a></p></div>
+}
